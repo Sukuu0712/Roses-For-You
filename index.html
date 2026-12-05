@@ -1,61 +1,44 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Rose Point-Lines</title>
-<style>
-html,body{margin:0;height:100%;background:#000;overflow:hidden}
-canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
-</style>
-</head>
-<body>
 <canvas id="gl"></canvas>
 <script>
-const TAU=Math.PI*2;
-const cv=document.getElementById('gl');
-const gl=cv.getContext('webgl',{antialias:true,alpha:false,preserveDrawingBuffer:true});
+const cv = document.getElementById("gl");
+const ctx = cv.getContext("2d");
 
-let seed=20261203;
-function rnd(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
-function range(a,b){return a+rnd()*(b-a)}
-function clamp(x,a=0,b=1){return x<a?a:x>b?b:x}
-function smooth(a,b,x){x=clamp((x-a)/(b-a));return x*x*(3-2*x)}
-function mix(a,b,t){return a+(b-a)*t}
-function norm(v){let l=Math.hypot(...v)||1;return v.map(x=>x/l)}
-function cross(a,b){return[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]}
-function dot(a,b){return a[0]*b[0]+a[1]*b[1]+a[2]*b[2]}
-const P=[],H=[],C=[];
-function put(a,p,c,v=[0,0,0],s=rnd(),f=0){a.push(...p,...c,...v,s,f)}
-function shade(c,k){return c.map(x=>Math.min(1,x*k))}
-
-function frame(center,axis){
- const z=norm(axis),x=norm(Math.abs(z[1])>.9?[1,0,0]:cross([0,1,0],z),y=cross(z,x);
- return {
- pt:p=>center.map((v,i)=>v+x[i]*p[0]+y[i]*p[1]+z[i]*p[2]),
- dir:v=>v.map((_,i)=>x[i]*v[0]+y[i]*v[1]+z[i]*v[2])
- }
+function resize() {
+  cv.width = innerWidth * devicePixelRatio;
+  cv.height = innerHeight * devicePixelRatio;
+  cv.style.width = innerWidth + "px";
+  cv.style.height = innerHeight + "px";
+  ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
+  draw();
 }
+addEventListener("resize", resize);
 
-const redDark=[.18,.015,.025],red=[.62,.025,.07],redLight=[1,.16,.24];
-const greenDark=[.035,.12,.04],green=[.12,.34,.09],greenLight=[.38,.58,.18];
+function draw() {
+  ctx.fillStyle = "#000";
+  ctx.fillRect(0,0,innerWidth,innerHeight);
 
-function rosePetal(center,axis,angle,radius,length,width,layer){
- const fr=frame(center,axis),base=rnd()*TAU;
- for(let i=0;i<2600;i++){
-  let u=rnd(),v=range(-1,1);
-  u=Math.pow(u,.75);
-  let cup=Math.sin(u*Math.PI*.92);
-  let side=Math.sin(angle)*v;
-  let rr=radius+u*(length*.3)+Math.sin(u*Math.PI)*width*v*.12;
-  let z=layer*.08+u*(length*.9)*(1-Math.pow(Math.abs(v),2)*.35);
-  let wave=.025*Math.sin(u*12+base+v*5);
-  let p=[rr*Math.cos(angle+v*.18)+wave,rr*Math.sin(angle+v*.18),z+cup*.04];
-  p=fr.pt(p);
-  let edge=Math.abs(v);
-  let c=mix(redDark[0],redLight[0],smooth(.15,.9,u)*(1-edge*.35),c);
- }
+  const cx = innerWidth/2, cy = innerHeight/2;
+  const petals = 18;
+
+  for (let i=0;i<petals;i++) {
+    const a = i/petals*Math.PI*2;
+    ctx.save();
+    ctx.translate(cx,cy);
+    ctx.rotate(a);
+
+    ctx.beginPath();
+    ctx.moveTo(0,0);
+    ctx.bezierCurveTo(70,-90,150,-20,75,110);
+    ctx.bezierCurveTo(35,155,-35,90,0,0);
+    ctx.fillStyle = i%2 ? "#9a001c" : "#e42a50";
+    ctx.fill();
+    ctx.restore();
+  }
+
+  ctx.beginPath();
+  ctx.arc(cx,cy,34,0,Math.PI*2);
+  ctx.fillStyle="#d3183f";
+  ctx.fill();
 }
+resize();
 </script>
-</body>
-</html>
